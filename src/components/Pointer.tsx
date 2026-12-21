@@ -20,6 +20,7 @@ export function Pointer() {
 
   useLayoutEffect(() => {
     collider.current?.setEnabled(false);
+    const activePointers = new Set<number>();
 
     const activate = () => {
       lastActivity.current = performance.now();
@@ -27,21 +28,40 @@ export function Pointer() {
     const deactivate = () => {
       lastActivity.current = null;
     };
+    const onPointerDown = (event: PointerEvent) => {
+      activePointers.add(event.pointerId);
+      if (activePointers.size > 1) {
+        deactivate();
+      } else if (event.isPrimary) {
+        activate();
+      }
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!event.isPrimary || activePointers.size > 1) return;
+      activate();
+    };
     const onPointerUp = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") deactivate();
+      activePointers.delete(event.pointerId);
+      if (event.pointerType !== "mouse" && activePointers.size === 0) {
+        deactivate();
+      }
+    };
+    const onPointerLeave = () => {
+      activePointers.clear();
+      deactivate();
     };
 
-    canvas.addEventListener("pointermove", activate);
-    canvas.addEventListener("pointerdown", activate);
-    canvas.addEventListener("pointerleave", deactivate);
-    canvas.addEventListener("pointercancel", deactivate);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointerleave", onPointerLeave);
+    canvas.addEventListener("pointercancel", onPointerUp);
     canvas.addEventListener("pointerup", onPointerUp);
 
     return () => {
-      canvas.removeEventListener("pointermove", activate);
-      canvas.removeEventListener("pointerdown", activate);
-      canvas.removeEventListener("pointerleave", deactivate);
-      canvas.removeEventListener("pointercancel", deactivate);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
+      canvas.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("pointerup", onPointerUp);
     };
   }, [canvas]);

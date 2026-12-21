@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   ContactShadows,
@@ -8,82 +8,109 @@ import {
   Stats,
 } from "@react-three/drei";
 import { BackdropSphere } from "./components/BackdropSphere";
+import { ResponsiveCamera } from "./components/ResponsiveCamera";
+import { SceneOverlay } from "./components/SceneOverlay";
 import { SnowScene } from "./components/SnowScene";
-import { FLOOR_Y } from "./snowConfig";
+import {
+  FLOOR_Y,
+  getNameFromUrl,
+  IS_COARSE_POINTER,
+  isDebugEnabled,
+} from "./snowConfig";
 
 export function App() {
+  const name = useMemo(() => getNameFromUrl(), []);
+  const showStats = useMemo(() => isDebugEnabled(), []);
+  const gustRef = useRef<(() => void) | null>(null);
+
+  const handleGust = useCallback(() => {
+    gustRef.current?.();
+  }, []);
+
+  useEffect(() => {
+    document.title = `Merry Christmas, ${name}`;
+  }, [name]);
+
   return (
-    <Canvas>
-      <Stats />
-      <ambientLight intensity={Math.PI / 10.0} />
-      <PerspectiveCamera
-        makeDefault
-        position={[0, 1.0, 21]}
-        fov={58}
-        onUpdate={(self) => self.lookAt(0, 0.5, 0)}
+    <>
+      <Canvas
+        dpr={IS_COARSE_POINTER ? [1, 1.5] : [1, 2]}
+        gl={{ powerPreference: "high-performance" }}
       >
-        <spotLight
-          position={[0, 40, 2]}
-          color="#3b8aff"
-          angle={0.5}
-          decay={1}
-          distance={45}
-          penumbra={1}
-          intensity={200}
+        {showStats && <Stats />}
+        <ambientLight intensity={Math.PI / 10.0} />
+        <PerspectiveCamera
+          makeDefault
+          position={[0, 1.0, 21]}
+          fov={58}
+          onUpdate={(self) => self.lookAt(0, 0.5, 0)}
+        >
+          <spotLight
+            position={[0, 40, 2]}
+            color="#3b8aff"
+            angle={0.5}
+            decay={1}
+            distance={45}
+            penumbra={1}
+            intensity={200}
+          />
+          <spotLight
+            position={[-19, 0, -8]}
+            color="#ffee6b"
+            angle={0.25}
+            decay={0.75}
+            distance={185}
+            penumbra={1}
+            intensity={50}
+          />
+          <spotLight
+            position={[19, 0, 8]}
+            color="#c5e0f4"
+            angle={0.95}
+            decay={0.75}
+            distance={185}
+            penumbra={1}
+            intensity={30}
+          />
+        </PerspectiveCamera>
+
+        <Suspense fallback={null}>
+          <SnowScene name={name} gustRef={gustRef} />
+        </Suspense>
+
+        {/* Seamless studio backdrop sphere */}
+        <BackdropSphere color="#999" roughness={0.2} />
+
+        {/* Soft ground contact shadows */}
+        <ContactShadows
+          renderOrder={-1}
+          opacity={0.32}
+          color="black"
+          position={[0, FLOOR_Y, 0]}
+          scale={45}
+          blur={2.4}
+          far={32}
+          resolution={IS_COARSE_POINTER ? 128 : 256}
+          smooth={!IS_COARSE_POINTER}
         />
-        <spotLight
-          position={[-19, 0, -8]}
-          color="#ffee6b"
-          angle={0.25}
-          decay={0.75}
-          distance={185}
-          penumbra={1}
-          intensity={50}
+
+        <OrbitControls
+          makeDefault
+          enablePan={false}
+          minDistance={9}
+          maxDistance={36}
+          minPolarAngle={Math.PI / 3.4}
+          maxPolarAngle={Math.PI / 1.92}
+          target={[0, 0.5, 0]}
         />
-        <spotLight
-          position={[19, 0, 8]}
-          color="#c5e0f4"
-          angle={0.95}
-          decay={0.75}
-          distance={185}
-          penumbra={1}
-          intensity={30}
-        />
-      </PerspectiveCamera>
+        <ResponsiveCamera />
 
-      <Suspense fallback={null}>
-        <SnowScene />
-      </Suspense>
-
-      {/* Seamless studio backdrop sphere */}
-      <BackdropSphere color="#999" roughness={0.2} />
-
-      {/* Soft ground contact shadows */}
-      <ContactShadows
-        renderOrder={-1}
-        opacity={0.32}
-        color="black"
-        position={[0, FLOOR_Y, 0]}
-        scale={45}
-        blur={2.4}
-        far={32}
-        resolution={256}
-      />
-
-      <OrbitControls
-        makeDefault
-        enablePan={false}
-        minDistance={9}
-        maxDistance={36}
-        minPolarAngle={Math.PI / 3.4}
-        maxPolarAngle={Math.PI / 1.92}
-        target={[0, 0.5, 0]}
-      />
-
-      <Suspense fallback={null}>
-        <Environment preset="forest" environmentRotation={[0, 0, 0]} />
-      </Suspense>
-    </Canvas>
+        <Suspense fallback={null}>
+          <Environment preset="forest" environmentRotation={[0, 0, 0]} />
+        </Suspense>
+      </Canvas>
+      <SceneOverlay onGust={handleGust} />
+    </>
   );
 }
 

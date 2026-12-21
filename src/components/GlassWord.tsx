@@ -9,7 +9,7 @@ import {
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import droidSansBold from "three/examples/fonts/droid/droid_sans_bold.typeface.json";
-import { BACKGROUND_LINES, FLOOR_Y } from "../snowConfig";
+import { BACKGROUND_LINES, FLOOR_Y, IS_COARSE_POINTER } from "../snowConfig";
 
 const font = new FontLoader().parse(droidSansBold as unknown as FontData);
 
@@ -117,8 +117,8 @@ export function GlassWord({
       {frontGeometry && (
         <mesh geometry={frontGeometry}>
           <MeshTransmissionMaterial
-            samples={4}
-            resolution={256}
+            samples={IS_COARSE_POINTER ? 2 : 4}
+            resolution={IS_COARSE_POINTER ? 192 : 256}
             transmission={1}
             roughness={0.08}
             thickness={1.6}

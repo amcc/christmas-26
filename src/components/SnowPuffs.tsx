@@ -162,12 +162,16 @@ interface SnowPuffsProps {
   flakes: FlakeData[];
   spawnedCount: number;
   bodiesRef: MutableRefObject<Map<number, RapierRigidBody>>;
+  awakeIdsRef: MutableRefObject<Set<number>>;
 }
 
-export function SnowPuffs({ flakes, spawnedCount, bodiesRef }: SnowPuffsProps) {
+export function SnowPuffs({
+  flakes,
+  spawnedCount,
+  bodiesRef,
+  awakeIdsRef,
+}: SnowPuffsProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
-  // 0 = unsynced, 1 = awake, 2 = synced while sleeping
-  const syncStateRef = useRef(new Uint8Array(MAX_FLAKES));
 
   // Shared with drei's <Clouds>, so do not dispose cloudTexture on unmount
   const cloudTexture = useTexture(CLOUD_TEXTURE_URL);
@@ -186,15 +190,16 @@ export function SnowPuffs({ flakes, spawnedCount, bodiesRef }: SnowPuffsProps) {
   useLayoutEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    syncStateRef.current.fill(0);
     flakes.forEach((f, i) => {
       // Zero-scale until synced from its live physics body
       setPuffMatrix(mesh, i, ...f.spawnPos, f.baseAngle, [0, 0]);
       mesh.setColorAt(i, tmpColor.set(f.color));
     });
+    // Ensure any already-sleeping bodies after HMR/remount sync once
+    bodiesRef.current.forEach((_, id) => awakeIdsRef.current.add(id));
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [flakes]);
+  }, [flakes, bodiesRef, awakeIdsRef]);
 
   useLayoutEffect(() => {
     if (meshRef.current) meshRef.current.count = spawnedCount;
@@ -202,23 +207,25 @@ export function SnowPuffs({ flakes, spawnedCount, bodiesRef }: SnowPuffsProps) {
 
   useFrame((state, rawDelta) => {
     const mesh = meshRef.current;
-    if (!mesh) return;
+    const awakeIds = awakeIdsRef.current;
+    if (!mesh || awakeIds.size === 0) return;
 
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
-    const syncState = syncStateRef.current;
     let dirty = false;
 
-    bodiesRef.current.forEach((body, id) => {
+    awakeIds.forEach((id) => {
+      const body = bodiesRef.current.get(id);
+      if (!body) {
+        awakeIds.delete(id);
+        return;
+      }
       try {
         const sleeping = body.isSleeping();
-        if (sleeping && syncState[id] === 2) return;
-
         const f = flakes[id];
         const pos = body.translation();
 
         if (!sleeping) {
-          syncState[id] = 1;
           if (pos.y > FLOOR_Y + f.radius * 1.4 && body.linvel().y < -0.35) {
             const m = body.mass();
             tmpImpulse.x = Math.sin(t * f.swayFreq + f.phase) * f.swayAmp * m * dt;
@@ -227,14 +234,14 @@ export function SnowPuffs({ flakes, spawnedCount, bodiesRef }: SnowPuffsProps) {
             body.applyImpulse(tmpImpulse, false);
           }
         } else {
-          syncState[id] = 2;
+          awakeIds.delete(id);
         }
 
         const roll = f.baseAngle + (f.spawnPos[1] - pos.y) * f.spinRate;
         setPuffMatrix(mesh, id, pos.x, pos.y, pos.z, roll, f.scale);
         dirty = true;
       } catch {
-        // Ignore if body was unmounted during transition
+        awakeIds.delete(id);
       }
     });
 

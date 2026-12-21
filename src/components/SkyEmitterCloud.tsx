@@ -1,8 +1,12 @@
 import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { type ThreeEvent, useFrame } from "@react-three/fiber";
 import { Cloud, Clouds } from "@react-three/drei";
 import * as THREE from "three";
-import { CLOUD_Y, SKY_CLOUD_SEGMENTS } from "../snowConfig";
+import { CLOUD_Y, IS_COARSE_POINTER } from "../snowConfig";
+
+const CROWN_SEGMENTS = IS_COARSE_POINTER ? 24 : 40;
+const BELLY_SEGMENTS = IS_COARSE_POINTER ? 18 : 30;
+const TOTAL_SEGMENTS = CROWN_SEGMENTS + BELLY_SEGMENTS;
 
 interface SkyEmitterCloudProps {
   onClick: () => void;
@@ -19,10 +23,15 @@ export function SkyEmitterCloud({ onClick }: SkyEmitterCloudProps) {
     group.position.y = Math.sin(t * 0.35) * 0.15;
   });
 
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta > 6) return;
+    onClick();
+  };
+
   return (
     <Clouds
-      limit={SKY_CLOUD_SEGMENTS}
-      range={SKY_CLOUD_SEGMENTS}
+      limit={TOTAL_SEGMENTS}
+      range={TOTAL_SEGMENTS}
       material={THREE.MeshLambertMaterial}
     >
       <group ref={groupRef}>
@@ -30,7 +39,7 @@ export function SkyEmitterCloud({ onClick }: SkyEmitterCloudProps) {
         <mesh
           position={[0, CLOUD_Y, 0]}
           scale={[10.2, 2.5, 2.8]}
-          onClick={onClick}
+          onClick={handleClick}
         >
           <sphereGeometry args={[1, 16, 8]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -39,7 +48,7 @@ export function SkyEmitterCloud({ onClick }: SkyEmitterCloudProps) {
         {/* Upper fluffy sunlit crown */}
         <Cloud
           seed={10}
-          segments={40}
+          segments={CROWN_SEGMENTS}
           bounds={[10.2, 1.7, 2.8]}
           volume={7.4}
           growth={2.4}
@@ -52,7 +61,7 @@ export function SkyEmitterCloud({ onClick }: SkyEmitterCloudProps) {
         {/* Shaded billowing underbelly where snow emerges */}
         <Cloud
           seed={20}
-          segments={30}
+          segments={BELLY_SEGMENTS}
           bounds={[6.4, 1.3, 2.4]}
           volume={6.0}
           growth={2.0}

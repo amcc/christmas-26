@@ -1,13 +1,20 @@
 export const FLOOR_Y = -6;
 export const CLOUD_Y = 7.4;
 export const SKY_CLOUD_SEGMENTS = 70; // 40 upper crown + 30 lower billowing underbelly
-export const MAX_FLAKES = 4000;
+export const MAX_FLAKES = 1000;
 export const CLICK_SPAWN_BATCH = 4;
 export const SPAWN_INTERVAL_MS = 500;
+export const IS_COARSE_POINTER =
+  typeof window !== "undefined" &&
+  window.matchMedia("(pointer: coarse)").matches;
 export const CLOUD_TEXTURE_URL =
   "https://rawcdn.githack.com/pmndrs/drei-assets/9225a9f1fbd449d9411125c2f419b843d0308c9f/cloud.png";
 export const DEFAULT_NAME = "lois";
 export const BACKGROUND_LINES = ["Merry", "Christmas"];
+
+export function isDebugEnabled(search = window.location.search): boolean {
+  return new URLSearchParams(search).get("debug") === "1";
+}
 
 export function getNameFromUrl(search = window.location.search): string {
   const raw = new URLSearchParams(search).get("name")?.trim();
