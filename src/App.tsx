@@ -41,7 +41,7 @@ export function App() {
         <ambientLight intensity={Math.PI / 10.0} />
         <PerspectiveCamera
           makeDefault
-          position={[0, 1.0, 21]}
+          position={[0, 1.0, 31]}
           fov={58}
           onUpdate={(self) => self.lookAt(0, 0.5, 0)}
         >
@@ -98,7 +98,7 @@ export function App() {
           makeDefault
           enablePan={false}
           minDistance={9}
-          maxDistance={36}
+          maxDistance={56}
           minPolarAngle={Math.PI / 3.4}
           maxPolarAngle={Math.PI / 1.92}
           target={[0, 0.5, 0]}
