@@ -52,7 +52,7 @@ export function App() {
             decay={1}
             distance={45}
             penumbra={1}
-            intensity={200}
+            intensity={1400}
           />
           <spotLight
             position={[-19, 0, -8]}
