@@ -98,7 +98,7 @@ export function App() {
           makeDefault
           enablePan={false}
           minDistance={9}
-          maxDistance={56}
+          maxDistance={156}
           minPolarAngle={Math.PI / 3.4}
           maxPolarAngle={Math.PI / 1.92}
           target={[0, 0.5, 0]}
