@@ -38,7 +38,16 @@ export function App() {
         gl={{ powerPreference: "high-performance" }}
       >
         {showStats && <Stats />}
-        <ambientLight intensity={Math.PI / 10.0} />
+        <ambientLight intensity={Math.PI / 6.0} />
+        <spotLight
+          position={[0, 40, 2]}
+          color="#d83bff"
+          angle={0.5}
+          decay={1}
+          distance={45}
+          penumbra={1}
+          intensity={1400}
+        />
         <PerspectiveCamera
           makeDefault
           position={[0, 1.0, 31]}
@@ -46,31 +55,22 @@ export function App() {
           onUpdate={(self) => self.lookAt(0, 0.5, 0)}
         >
           <spotLight
-            position={[0, 40, 2]}
-            color="#d83bff"
-            angle={0.5}
-            decay={1}
-            distance={45}
-            penumbra={1}
-            intensity={1400}
-          />
-          <spotLight
-            position={[-19, 0, -8]}
-            color="#ffee6b"
+            position={[19, 0, 8]}
+            color="#996dff"
             angle={0.25}
             decay={0.75}
             distance={185}
             penumbra={1}
-            intensity={90}
+            intensity={70}
           />
           <spotLight
-            position={[19, 0, 8]}
-            color="#c5e0f4"
-            angle={0.95}
+            position={[-19, 0, -8]}
+            color="#f5e35b"
+            angle={0.25}
             decay={0.75}
             distance={185}
             penumbra={1}
-            intensity={30}
+            intensity={110}
           />
         </PerspectiveCamera>
 
@@ -98,7 +98,7 @@ export function App() {
           makeDefault
           enablePan={false}
           minDistance={9}
-          maxDistance={156}
+          maxDistance={66}
           minPolarAngle={Math.PI / 3.4}
           maxPolarAngle={Math.PI / 1.92}
           target={[0, 0.5, 0]}

@@ -8,7 +8,6 @@ interface OrbitControlsLike {
   update: () => void;
 }
 
-const DEFAULT_DISTANCE = 21;
 const offset = new Vector3();
 
 export function ResponsiveCamera() {
@@ -17,17 +16,31 @@ export function ResponsiveCamera() {
   const controls = useThree(
     (state) => state.controls as OrbitControlsLike | null,
   );
+  const baseDistanceRef = useRef<number | null>(null);
   const lastTargetDistRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!controls || size.height === 0) return;
+
+    if (baseDistanceRef.current === null) {
+      baseDistanceRef.current = camera.position.distanceTo(controls.target) || 31;
+    }
+
+    const baseDistance = baseDistanceRef.current;
     const aspect = size.width / size.height;
     const desiredDistance =
       aspect >= 1
-        ? DEFAULT_DISTANCE
-        : Math.min(46, Math.max(DEFAULT_DISTANCE, Math.round(23 / (1.11 * Math.max(aspect, 0.42)))));
+        ? baseDistance
+        : Math.min(
+            72,
+            Math.max(
+              baseDistance,
+              Math.round(28 / (1.11 * Math.max(aspect, 0.42))),
+            ),
+          );
 
-    controls.maxDistance = Math.max(36, desiredDistance + 12);
+    // Only raise maxDistance if portrait framing needs more room; never shrink it
+    controls.maxDistance = Math.max(controls.maxDistance, desiredDistance + 24);
 
     if (lastTargetDistRef.current === desiredDistance) return;
     lastTargetDistRef.current = desiredDistance;

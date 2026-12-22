@@ -9,7 +9,7 @@ export const IS_COARSE_POINTER =
   window.matchMedia("(pointer: coarse)").matches;
 export const CLOUD_TEXTURE_URL =
   "https://rawcdn.githack.com/pmndrs/drei-assets/9225a9f1fbd449d9411125c2f419b843d0308c9f/cloud.png";
-export const DEFAULT_NAME = "lois";
+export const DEFAULT_NAME = "everybody!";
 export const BACKGROUND_LINES = ["Merry", "Christmas"];
 
 export function isDebugEnabled(search = window.location.search): boolean {
