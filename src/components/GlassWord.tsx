@@ -71,7 +71,7 @@ interface GlassWordProps {
 export function GlassWord({
   name,
   backgroundLines = BACKGROUND_LINES,
-  size = 4.2,
+  size = 3.2,
   depth = 1.4,
   frontZ = 2.5,
   backZ = -4.5,
