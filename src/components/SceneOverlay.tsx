@@ -1,6 +1,6 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { useProgress } from "@react-three/drei";
-import { Check, Share2, Wind } from "lucide-react";
+import { Wind } from "lucide-react";
 
 const pillStyle: CSSProperties = {
   display: "inline-flex",
@@ -29,39 +29,6 @@ interface SceneOverlayProps {
 
 export function SceneOverlay({ onGust }: SceneOverlayProps) {
   const { active, progress } = useProgress();
-  const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleShare = useCallback(async () => {
-    const url = window.location.href;
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: document.title, url });
-        return;
-      } catch (err) {
-        if ((err as DOMException)?.name === "AbortError") return;
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard failures in restricted contexts
-    }
-  }, []);
 
   return (
     <div
@@ -93,20 +60,31 @@ export function SceneOverlay({ onGust }: SceneOverlayProps) {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: "calc(18px + env(safe-area-inset-bottom))",
+          bottom: "calc(16px + env(safe-area-inset-bottom))",
+          padding: "0 16px",
           display: "flex",
-          justifyContent: "center",
-          gap: 10,
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 8,
         }}
       >
         <button type="button" style={pillStyle} onClick={onGust}>
           <Wind size={16} />
           Shake
         </button>
-        <button type="button" style={pillStyle} onClick={handleShare}>
-          {copied ? <Check size={16} /> : <Share2 size={16} />}
-          {copied ? "Copied" : "Share"}
-        </button>
+        <p
+          style={{
+            margin: 0,
+            fontFamily: pillStyle.fontFamily,
+            fontSize: 13,
+            fontWeight: 500,
+            color: "rgba(30, 41, 59, 0.85)",
+            textShadow: "0 1px 6px rgba(255, 255, 255, 0.7)",
+            textAlign: "center",
+          }}
+        >
+          Lots of love from the McClymonts! <br />
+        </p>
       </div>
     </div>
   );

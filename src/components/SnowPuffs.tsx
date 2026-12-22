@@ -251,6 +251,7 @@ export function SnowPuffs({
   return (
     <instancedMesh
       ref={meshRef}
+      renderOrder={2}
       args={[geometry, material, MAX_FLAKES]}
       frustumCulled={false}
     />

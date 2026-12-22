@@ -47,7 +47,7 @@ export function App() {
         >
           <spotLight
             position={[0, 40, 2]}
-            color="#3b8aff"
+            color="#d83bff"
             angle={0.5}
             decay={1}
             distance={45}
@@ -61,7 +61,7 @@ export function App() {
             decay={0.75}
             distance={185}
             penumbra={1}
-            intensity={50}
+            intensity={90}
           />
           <spotLight
             position={[19, 0, 8]}
@@ -79,7 +79,7 @@ export function App() {
         </Suspense>
 
         {/* Seamless studio backdrop sphere */}
-        <BackdropSphere color="#999" roughness={0.2} />
+        <BackdropSphere color="#c8dcf0" roughness={0.1} />
 
         {/* Soft ground contact shadows */}
         <ContactShadows
@@ -106,7 +106,10 @@ export function App() {
         <ResponsiveCamera />
 
         <Suspense fallback={null}>
-          <Environment preset="forest" environmentRotation={[0, 0, 0]} />
+          <Environment
+            files="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/snowy_field_1k.hdr"
+            environmentRotation={[0, 0, 0]}
+          />
         </Suspense>
       </Canvas>
       <SceneOverlay onGust={handleGust} />

@@ -1,5 +1,5 @@
 export const FLOOR_Y = -6;
-export const CLOUD_Y = 7.4;
+export const CLOUD_Y = 10.4;
 export const SKY_CLOUD_SEGMENTS = 70; // 40 upper crown + 30 lower billowing underbelly
 export const MAX_FLAKES = 1000;
 export const CLICK_SPAWN_BATCH = 4;

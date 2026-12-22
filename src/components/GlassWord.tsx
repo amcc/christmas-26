@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { MeshTransmissionMaterial } from "@react-three/drei";
 import { RigidBody } from "@react-three/rapier";
 import type { BufferGeometry } from "three";
 import {
@@ -9,7 +8,7 @@ import {
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import droidSansBold from "three/examples/fonts/droid/droid_sans_bold.typeface.json";
-import { BACKGROUND_LINES, FLOOR_Y, IS_COARSE_POINTER } from "../snowConfig";
+import { BACKGROUND_LINES, FLOOR_Y } from "../snowConfig";
 
 const font = new FontLoader().parse(droidSansBold as unknown as FontData);
 
@@ -19,14 +18,14 @@ function buildLayerGeometry(
   depth: number,
   baseZ: number,
   lineZStep = 0,
+  baseY = 0,
+  lineYStep = size,
 ): BufferGeometry | null {
   if (lines.length === 0) return null;
 
   const lineGeos: BufferGeometry[] = [];
-  let cursorY = 0;
 
-  // Stack lines bottom-to-top so the lowest line sits flush at y = 0;
-  // each higher line steps farther back in Z by lineZStep
+  // Stack lines bottom-to-top using baseY + step * lineYStep and baseZ - step * lineZStep
   for (let i = lines.length - 1; i >= 0; i--) {
     const step = lines.length - 1 - i;
     const geo = new TextGeometry(lines[i], {
@@ -45,10 +44,9 @@ function buildLayerGeometry(
       const { min, max } = geo.boundingBox;
       geo.translate(
         -(min.x + max.x) / 2,
-        cursorY - min.y,
+        baseY + step * lineYStep - min.y,
         -(min.z + max.z) / 2 + baseZ - step * lineZStep,
       );
-      cursorY += max.y - min.y + size * 0.32;
     }
     lineGeos.push(geo);
   }
@@ -93,6 +91,8 @@ export function GlassWord({
         depth,
         backZ,
         backLineZStep,
+        size,
+        size,
       ),
     };
   }, [name, backgroundLines, size, depth, frontZ, backZ, backLineZStep]);
@@ -114,34 +114,42 @@ export function GlassWord({
       friction={1.2}
       restitution={0.01}
     >
-      {frontGeometry && (
-        <mesh geometry={frontGeometry}>
-          <MeshTransmissionMaterial
-            samples={IS_COARSE_POINTER ? 2 : 4}
-            resolution={IS_COARSE_POINTER ? 192 : 256}
-            transmission={1}
-            roughness={0.08}
-            thickness={1.6}
-            ior={1.45}
-            chromaticAberration={0.05}
-            anisotropy={0.12}
-            distortion={0}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-            attenuationDistance={3.5}
-            attenuationColor="#e8f4ff"
+      {backGeometry && (
+        <mesh geometry={backGeometry} renderOrder={0}>
+          <meshPhysicalMaterial
             color="#ffffff"
+            transparent
+            opacity={0.88}
+            depthWrite
+            roughness={0.38}
+            metalness={0.05}
+            clearcoat={0.5}
+            clearcoatRoughness={0.28}
+            sheen={0.65}
+            sheenRoughness={0.45}
+            sheenColor="#ffffff"
+            emissive="#e8f2ff"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.1}
           />
         </mesh>
       )}
-      {backGeometry && (
-        <mesh geometry={backGeometry}>
+      {frontGeometry && (
+        <mesh geometry={frontGeometry} renderOrder={1}>
           <meshPhysicalMaterial
-            color="#ffffff"
-            roughness={0.08}
+            color="#99c3f6"
+            transparent
+            opacity={0.78}
+            depthWrite
+            roughness={0.28}
             metalness={0.05}
-            clearcoat={1}
-            clearcoatRoughness={0.05}
+            clearcoat={0.8}
+            clearcoatRoughness={0.18}
+            sheen={0.6}
+            sheenRoughness={0.4}
+            sheenColor="#dff0ff"
+            emissive="#dcecff"
+            emissiveIntensity={0.06}
             envMapIntensity={1.2}
           />
         </mesh>
