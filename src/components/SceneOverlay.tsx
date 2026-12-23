@@ -1,6 +1,8 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import { useProgress } from "@react-three/drei";
 import { Wind } from "lucide-react";
+import { useShake } from "../useShake";
+import { WelcomeModal } from "./WelcomeModal";
 
 const pillStyle: CSSProperties = {
   display: "inline-flex",
@@ -24,11 +26,24 @@ const pillStyle: CSSProperties = {
 };
 
 interface SceneOverlayProps {
+  name: string;
   onGust: () => void;
 }
 
-export function SceneOverlay({ onGust }: SceneOverlayProps) {
+export function SceneOverlay({ name, onGust }: SceneOverlayProps) {
   const { active, progress } = useProgress();
+  const [showWelcome, setShowWelcome] = useState(true);
+  const enableMotion = useShake(onGust);
+
+  const handleDismiss = () => {
+    void enableMotion();
+    setShowWelcome(false);
+  };
+
+  const handleShakeClick = () => {
+    void enableMotion();
+    onGust();
+  };
 
   return (
     <div
@@ -39,7 +54,9 @@ export function SceneOverlay({ onGust }: SceneOverlayProps) {
         zIndex: 10,
       }}
     >
-      {active && progress < 100 && (
+      {showWelcome && <WelcomeModal name={name} onDismiss={handleDismiss} />}
+
+      {!showWelcome && active && progress < 100 && (
         <div
           style={{
             position: "absolute",
@@ -68,7 +85,7 @@ export function SceneOverlay({ onGust }: SceneOverlayProps) {
           gap: 8,
         }}
       >
-        <button type="button" style={pillStyle} onClick={onGust}>
+        <button type="button" style={pillStyle} onClick={handleShakeClick}>
           <Wind size={16} />
           Shake
         </button>

@@ -112,7 +112,7 @@ export function App() {
           />
         </Suspense>
       </Canvas>
-      <SceneOverlay onGust={handleGust} />
+      <SceneOverlay name={name} onGust={handleGust} />
     </>
   );
 }
